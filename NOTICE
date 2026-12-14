@@ -1,0 +1,6 @@
+Third-Party & Upstream Attribution
+
+Files under `core/` are derived from `simapro-lca-assistant`:
+- Upstream repository: https://github.com/wyhao0307-sudo/simapro-LCA-skill
+- Copyright (c) 2026 simapro-lca-assistant contributors
+- Licensed under the MIT License

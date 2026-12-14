@@ -1,5 +1,7 @@
 # SimaPro LCA 本地 Web Agent (`simapro-lca-agent` v0.9.0)
 
+[中文说明](README.md) | [English README](README_EN.md)
+
 一个**零第三方 npm 依赖、开箱即用**的 SimaPro LCA 本地网页工作台与交互式 AI Agent。专为环境专业初学者、硕博研究生与 LCA 科研人员设计——**双击启动脚本即可在浏览器打开极简中文工作台**，把杂乱实验记录整理成 **零占位符 SimaPro 导入 CSV**，并在算完后一键生成 **Nature 期刊编辑风格 Origin 工程（`.opju`）**、**3 层渐变贝塞尔桑基图** 与 **六章三线表科研报告（`.docx` / `.pdf`）**。
 
 > 本项目底层确定性校验与导入引擎复用自已于 `SimaPro 9.0.0.48 Developer` 实机验证通关的 [simapro-LCA-skill](https://github.com/wyhao0307-sudo/simapro-LCA-skill)。
@@ -79,4 +81,4 @@ node tests/eval_19_cases.mjs
 
 ## 许可协议
 
-MIT License（详见 [LICENSE](LICENSE)；`core/` 目录下部分引擎衍生自同为 MIT 许可的 `simapro-lca-assistant`）。
+MIT License（详见 [LICENSE](LICENSE)；`core/` 目录衍生自同为 MIT 许可的 `simapro-lca-assistant`，上游署名见 [NOTICE](NOTICE)）。
