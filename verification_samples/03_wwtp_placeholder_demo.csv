@@ -1,0 +1,129 @@
+{SimaPro 9.0.0.48}
+{CSV Format version: 8.0.5}
+{CSV separator: Semicolon}
+{Decimal separator: .}
+{Date separator: -}
+{Short date format: yyyy-MM-dd}
+
+Process
+Category type
+material
+Type
+Unit process
+Process name
+TODO_LINK__pac_coagulant
+Status
+To be reviewed
+Geography
+GLO
+Comment
+Auto-generated placeholder stub; replace in SimaPro using mapping checklist
+
+Products
+TODO_LINK__pac_coagulant;kg;1;100%;not defined;Others;Placeholder
+
+End
+
+Process
+Category type
+material
+Type
+Unit process
+Process name
+TODO_LINK__sodium_hypochlorite_10pct
+Status
+To be reviewed
+Geography
+GLO
+Comment
+Auto-generated placeholder stub; replace in SimaPro using mapping checklist
+
+Products
+TODO_LINK__sodium_hypochlorite_10pct;kg;1;100%;not defined;Others;Placeholder
+
+End
+
+Process
+Category type
+energy
+Type
+Unit process
+Process name
+TODO_LINK__electricity_grid_cn
+Status
+To be reviewed
+Geography
+GLO
+Comment
+Auto-generated placeholder stub; replace in SimaPro using mapping checklist
+
+Products
+TODO_LINK__electricity_grid_cn;kWh;1;100%;not defined;Others;Placeholder
+
+End
+
+Process
+Category type
+waste treatment
+Type
+Unit process
+Process name
+TODO_LINK__dewatered_sludge_incineration
+Status
+To be reviewed
+Geography
+GLO
+Comment
+Auto-generated placeholder stub; replace in SimaPro using mapping checklist
+
+Waste treatment
+TODO_LINK__dewatered_sludge_incineration;kg;1;All waste types;Others;Placeholder
+
+End
+
+Process
+Category type
+processing
+Type
+Unit process
+Process name
+Municipal_Wastewater_Treatment_1m3_CN
+Status
+To be reviewed
+Geography
+CN
+Time period
+2024
+Comment
+Functional unit: 1 m3 treated municipal wastewater
+
+Products
+Treated municipal wastewater;m3;1;100%;not defined;Wastewater;Reference flow
+
+Materials/fuels
+TODO_LINK__pac_coagulant;kg;pac_dose_kg;Undefined;0;0;0;Chemical phosphorus removal
+TODO_LINK__sodium_hypochlorite_10pct;kg;0.015;Undefined;0;0;0;Disinfection
+
+Electricity/heat
+TODO_LINK__electricity_grid_cn;kWh;elec_total_kwh;Undefined;0;0;0;Aeration and pumping
+
+Waste to treatment
+TODO_LINK__dewatered_sludge_incineration;kg;0.28;Undefined;0;0;0;Dry solid 0.07 kg, moisture 75%
+
+Emissions to air
+Dinitrogen monoxide;;kg;0.00045;Undefined;0;0;0;Direct N2O emission from biological tank
+Methane, biogenic;;kg;0.0012;Undefined;0;0;0;Fugitive CH4 emission
+
+Emissions to water
+COD, Chemical Oxygen Demand;river;kg;0.03;Undefined;0;0;0;Effluent 30 mg/L
+Nitrogen, total;river;kg;0.01;Undefined;0;0;0;Effluent 10 mg/L
+Phosphorus, total;river;kg;0.0003;Undefined;0;0;0;Effluent 0.3 mg/L
+
+Input parameters
+elec_kwh_per_m3;0.35;Undefined;0;0;0;No;Measured plant electricity
+pac_dose_kg;0.025;Undefined;0;0;0;No;Coagulant dosage
+
+Calculated parameters
+elec_total_kwh;elec_kwh_per_m3 * 1.05;Includes 5 percent transformer loss
+
+End

@@ -1,0 +1,131 @@
+{
+  "project": "市政污水处理厂提标改造 LCA 案例",
+  "notes": "教学与演示示例数据（不可直接用于正式论文结论；实际研究需替换为实测或经论证的文献清单）。",
+  "processes": [
+    {
+      "zh_name": "市政污水处理（1 m3 出水）",
+      "simapro_name": "Municipal_Wastewater_Treatment_1m3_CN",
+      "category_type": "processing",
+      "type": "Unit process",
+      "status": "To be reviewed",
+      "geography": "CN",
+      "time_period": "2024",
+      "comment": "Functional unit: 1 m3 treated municipal wastewater",
+      "products": [
+        {
+          "simapro_name": "Treated municipal wastewater",
+          "unit": "m3",
+          "amount": 1,
+          "allocation": "100%",
+          "waste_type": "not defined",
+          "category": "Wastewater",
+          "comment": "Reference flow"
+        }
+      ],
+      "electricity_heat": [
+        {
+          "zh_name": "电力",
+          "ascii_slug": "electricity_grid_cn",
+          "unit": "kWh",
+          "amount": "elec_total_kwh",
+          "search_hint": "Electricity, medium voltage {CN-CSG}| market for",
+          "comment": "Aeration and pumping"
+        }
+      ],
+      "materials_fuels": [
+        {
+          "zh_name": "聚合氯化铝",
+          "ascii_slug": "pac_coagulant",
+          "unit": "kg",
+          "amount": "pac_dose_kg",
+          "search_hint": "Polyaluminium chloride {GLO}| market for",
+          "comment": "Chemical phosphorus removal"
+        },
+        {
+          "zh_name": "次氯酸钠",
+          "ascii_slug": "sodium_hypochlorite_10pct",
+          "unit": "kg",
+          "amount": 0.015,
+          "search_hint": "Sodium hypochlorite, without water, in 15% solution state",
+          "comment": "Disinfection"
+        }
+      ],
+      "waste_to_treatment": [
+        {
+          "zh_name": "脱水污泥焚烧处置",
+          "ascii_slug": "dewatered_sludge_incineration",
+          "unit": "kg",
+          "amount": 0.28,
+          "search_hint": "Sewage sludge, 75% water {RoW}| treatment of, municipal incineration",
+          "comment": "Dry solid 0.07 kg, moisture 75%"
+        }
+      ],
+      "emissions_water": [
+        {
+          "zh_name": "出水化学需氧量 COD",
+          "simapro_name": "COD, Chemical Oxygen Demand",
+          "sub_compartment": "river",
+          "unit": "kg",
+          "amount": 0.03,
+          "comment": "Effluent 30 mg/L"
+        },
+        {
+          "zh_name": "出水总氮 TN",
+          "simapro_name": "Nitrogen, total",
+          "sub_compartment": "river",
+          "unit": "kg",
+          "amount": 0.01,
+          "comment": "Effluent 10 mg/L"
+        },
+        {
+          "zh_name": "出水总磷 TP",
+          "simapro_name": "Phosphorus, total",
+          "sub_compartment": "river",
+          "unit": "kg",
+          "amount": 0.0003,
+          "comment": "Effluent 0.3 mg/L"
+        }
+      ],
+      "emissions_air": [
+        {
+          "zh_name": "生物脱氮逸散一氧化二氮 N2O",
+          "simapro_name": "Dinitrogen monoxide",
+          "sub_compartment": "",
+          "unit": "kg",
+          "amount": 0.00045,
+          "comment": "Direct N2O emission from biological tank"
+        },
+        {
+          "zh_name": "厌氧段逸散甲烷 CH4",
+          "simapro_name": "Methane, biogenic",
+          "sub_compartment": "",
+          "unit": "kg",
+          "amount": 0.0012,
+          "comment": "Fugitive CH4 emission"
+        }
+      ],
+      "input_parameters": [
+        {
+          "name": "elec_kwh_per_m3",
+          "value": 0.35,
+          "zh_desc": "污水处理吨水直接电耗 (kWh/m3)",
+          "comment": "Measured plant electricity"
+        },
+        {
+          "name": "pac_dose_kg",
+          "value": 0.025,
+          "zh_desc": "聚合氯化铝投加量 (kg/m3)",
+          "comment": "Coagulant dosage"
+        }
+      ],
+      "calculated_parameters": [
+        {
+          "name": "elec_total_kwh",
+          "expression": "elec_kwh_per_m3 * 1.05",
+          "zh_desc": "计入 5% 厂内变配电损耗后的总电耗",
+          "comment": "Includes 5 percent transformer loss"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "project": "双过程示例：改性催化剂制备及催化处理双酚 A 废水",
+  "functional_unit": "处理 1 m3 含双酚 A 10 mg/L 废水至出水 <= 0.5 mg/L",
+  "notes": "教学与演示示例数据（不可直接用于正式论文结论；正式研究需补全催化剂寿命/再生次数、对比基准边界及经论证的代理过程）。",
+  "processes": [
+    {
+      "zh_name": "改性催化剂制备（1 kg）",
+      "simapro_name": "Catalyst_Synthesis_1kg_CN",
+      "category_type": "material",
+      "type": "Unit process",
+      "status": "To be reviewed",
+      "geography": "CN",
+      "time_period": "2024",
+      "comment": "Upstream catalyst synthesis process for two-process demo",
+      "products": [
+        {
+          "simapro_name": "Modified catalyst",
+          "unit": "kg",
+          "amount": 1,
+          "allocation": "100%",
+          "waste_type": "not defined",
+          "category": "Chemicals",
+          "comment": "Upstream reference product"
+        }
+      ],
+      "materials_fuels": [
+        {
+          "zh_name": "前驱体铁盐",
+          "ascii_slug": "iron_salt_precursor",
+          "unit": "kg",
+          "amount": 1.2,
+          "data_source": "教学示例（模拟实验投加量，无真实原始出处）",
+          "search_hint": "Iron (III) chloride, without water {GLO}| market for",
+          "comment": "Precursor input"
+        },
+        {
+          "zh_name": "去离子水",
+          "ascii_slug": "deionized_water_prep",
+          "unit": "kg",
+          "amount": 15,
+          "data_source": "教学示例（模拟实验用水量，无真实原始出处）",
+          "search_hint": "Water, deionised {RoW}| market for water, deionised",
+          "comment": "Solvent and washing"
+        }
+      ],
+      "electricity_heat": [
+        {
+          "zh_name": "管式炉焙烧用电",
+          "ascii_slug": "electricity_synthesis_cn",
+          "unit": "kWh",
+          "amount": 4.5,
+          "data_source": "教学示例（模拟额定功率×时长，无真实原始出处）",
+          "search_hint": "Electricity, medium voltage {CN-CSG}| market for",
+          "comment": "Calcination electricity estimate"
+        }
+      ]
+    },
+    {
+      "zh_name": "催化氧化处理废水（1 m3）",
+      "simapro_name": "Wastewater_Catalytic_Treatment_1m3_CN",
+      "category_type": "processing",
+      "type": "Unit process",
+      "status": "To be reviewed",
+      "geography": "CN",
+      "time_period": "2024",
+      "comment": "Downstream treatment linking upstream Modified catalyst",
+      "products": [
+        {
+          "simapro_name": "Treated BPA wastewater",
+          "unit": "m3",
+          "amount": 1,
+          "allocation": "100%",
+          "waste_type": "not defined",
+          "category": "Wastewater",
+          "comment": "Target service: 10 mg/L -> <= 0.5 mg/L"
+        }
+      ],
+      "materials_fuels": [
+        {
+          "zh_name": "改性催化剂（内部引用上游过程）",
+          "simapro_name": "Modified catalyst",
+          "ref_type": "internal",
+          "unit": "kg",
+          "amount": "catalyst_dose_kg",
+          "data_source": "教学示例（模拟投加量，无真实原始出处）",
+          "comment": "Links directly to Catalyst_Synthesis_1kg_CN"
+        },
+        {
+          "zh_name": "过一硫酸盐氧化剂 PMS",
+          "ascii_slug": "pms_oxidant",
+          "unit": "kg",
+          "amount": 0.2,
+          "data_source": "教学示例待论证代理（PMS 与 Sodium persulfate 化学组成、有效活性氧当量及上游生产链均不同，正式研究须开展代理合理性论证与敏感性分析）",
+          "search_hint": "Sodium persulfate {GLO}| market for",
+          "comment": "Teaching proxy cue only; verify stoichiometry and synthesis chain before publication"
+        }
+      ],
+      "electricity_heat": [
+        {
+          "zh_name": "搅拌与泵送用电",
+          "ascii_slug": "electricity_treatment_cn",
+          "unit": "kWh",
+          "amount": 0.5,
+          "data_source": "教学示例（模拟搅拌泵送用电，无真实原始出处）",
+          "search_hint": "Electricity, medium voltage {CN-CSG}| market for",
+          "comment": "Mixing and pumping"
+        }
+      ],
+      "emissions_water": [
+        {
+          "zh_name": "出水残余有机物（以 COD 计）",
+          "simapro_name": "COD, Chemical Oxygen Demand",
+          "sub_compartment": "river",
+          "unit": "kg",
+          "amount": 0.002,
+          "comment": "Residual effluent load"
+        }
+      ],
+      "input_parameters": [
+        {
+          "name": "catalyst_dose_kg",
+          "value": 0.15,
+          "zh_desc": "每立方米废水催化剂投加量 (kg/m3)",
+          "comment": "Catalyst dosage per m3"
+        }
+      ]
+    }
+  ]
+}

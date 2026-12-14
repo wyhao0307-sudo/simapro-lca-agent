@@ -1,0 +1,14 @@
+{
+  "name": "simapro-lca-agent",
+  "version": "0.9.0",
+  "description": "面向环境专业初学者与科研人员的零依赖 SimaPro LCA 本地 Web Agent（支持 BYOK 自带模型 Key 向导 + 离线零 Key 可视化工作台）",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node tests/e2e_agent_test.mjs"
+  },
+  "license": "MIT"
+}

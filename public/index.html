@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimaPro LCA 本地工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧极简白青步骤导航栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SimaPro LCA 本地工作台</h1>
+          <p class="brand-sub">科研生命周期评估 · v0.9.0</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="建模工作流步骤">
+        <div class="nav-group-label">工作流</div>
+        <button class="nav-step tab-btn active" type="button" data-tab="tab-chat" data-title="对话与需求梳理" data-subtitle="大白话沟通需求，或直接上传表格与报错截图">
+          <span class="step-num">1</span>
+          <span class="step-label">对话与需求梳理</span>
+          <span class="step-dot" id="dot-chat"></span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-library" data-title="选库与背景库" data-subtitle="先选定 1 个 SimaPro 主库，再拖入导出的 CSV 索引">
+          <span class="step-num">2</span>
+          <span class="step-label">选库与背景库</span>
+          <span id="nav-lib-badge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-generate" data-title="清单填表与生成" data-subtitle="填写功能单位与物料清单，离线校验后生成 SimaPro CSV">
+          <span class="step-num">3</span>
+          <span class="step-label">清单填表与生成</span>
+          <span class="step-dot" id="dot-generate"></span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-outputs" data-title="已生成文件" data-subtitle="预览、下载或一键保存到本机 SimaPro 导入目录">
+          <span class="step-num">4</span>
+          <span class="step-label">已生成文件</span>
+          <span id="output-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-verify" data-title="单项量级核对" data-subtitle="对比手算预期与 SimaPro 贡献值，快速排查单位错位">
+          <span class="step-num">5</span>
+          <span class="step-label">单项量级核对</span>
+          <span class="step-dot" id="dot-verify"></span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-compare" data-title="多样品对比" data-subtitle="支持多方案或分文件上传，核对口径后生成统一组合图与 Origin 工程">
+          <span class="step-num">6</span>
+          <span class="step-label">多样品对比</span>
+          <span id="nav-compare-badge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-step tab-btn" type="button" data-tab="tab-report" data-title="科研图表与报告" data-subtitle="基于真实导出结果生成矢量科研图、Word / PDF 与 Origin 工程">
+          <span class="step-num">7</span>
+          <span class="step-label">科研图表与报告</span>
+          <span class="step-dot" id="dot-report"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="model-status" class="status-pill">未配置 Key（可用离线工作台）</div>
+        <button id="btn-open-settings" class="btn btn-secondary btn-block" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          模型设置 (BYOK)
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作台 -->
+    <main class="main-stage">
+      <header class="stage-header">
+        <div class="stage-heading">
+          <h2 id="stage-title">对话与需求梳理</h2>
+          <span id="stage-subtitle" class="stage-subtitle">大白话沟通需求，或直接上传表格与报错截图</span>
+        </div>
+        <div class="stage-actions">
+          <div id="chat-stage-controls" class="row-inline">
+            <span id="token-meter" class="token-pill" title="已自动开启旧截图剥离与历史上下文压缩">本轮 0 · 累计 0 tok</span>
+            <div class="mode-switch" title="切换说话风格">
+              <button id="btn-mode-beginner" class="mode-btn active" type="button">大白话</button>
+              <button id="btn-mode-academic" class="mode-btn" type="button">学术版</button>
+            </div>
+            <button id="btn-clear-chat" class="btn btn-ghost btn-sm" type="button">新对话</button>
+          </div>
+          <div class="more-menu-wrap">
+            <button id="btn-more-menu" class="btn btn-ghost btn-sm" type="button" aria-expanded="false">⋯ 更多</button>
+            <div id="more-menu-dropdown" class="more-menu-dropdown hidden">
+              <button id="btn-export-chat-md" class="dropdown-item" type="button">导出对话记录 (MD)</button>
+              <button id="btn-export-snapshot" class="dropdown-item" type="button">导出进度快照</button>
+              <button id="btn-import-snapshot" class="dropdown-item" type="button">导入恢复快照</button>
+              <input id="input-import-snapshot" type="file" accept=".json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="stage-body">
+        <!-- Step 1: 对话与需求梳理 -->
+        <section id="tab-chat" class="tab-content active chat-stage">
+          <div class="chat-scroll-wrap">
+            <div id="chat-welcome-hero" class="chat-welcome-hero">
+              <div class="hero-badge">SimaPro LCA 建模向导</div>
+              <h3>今天想核算什么产品或工艺的碳足迹？</h3>
+              <p class="hero-desc">
+                支持大白话沟通需求、上传 Excel/Word 清单自动解析，以及直接按 <code>Ctrl+V</code> 粘贴 SimaPro 报错截图看图排错。
+              </p>
+              <div class="hero-quick-bar">
+                <button id="btn-toggle-quick-entries" class="btn btn-ghost btn-sm" type="button">收起快捷入口 ▴</button>
+              </div>
+              <div id="quick-entries-wrap" class="quick-entries quick-entries-4">
+                <button class="entry-card" type="button" data-prompt="我是刚接触 SimaPro 的新手，请用大白话带我用内置示例从头走一遍。">
+                  <strong>带我从零练一遍</strong>
+                  <span>零基础走通内置教学案例</span>
+                </button>
+                <button class="entry-card" type="button" data-prompt="我要开始测算一个新的产品或工艺 LCA，请直接一次性列出精简的《数据需求清单》和可复制填写的模板给我。">
+                  <strong>一次性列数据需求清单</strong>
+                  <span>给出完整精简数据填报模板</span>
+                </button>
+                <button class="entry-card" type="button" data-prompt="我手里已经有工艺数据表格或清单了，请直接帮我检查缺口并转为 SimaPro CSV。">
+                  <strong>我有表格帮我转</strong>
+                  <span>上传 Excel / Word 自动容错生成</span>
+                </button>
+                <button class="entry-card" type="button" data-prompt="我的 SimaPro 报错了或者算出来的结果看不懂。请告诉我需要给你发什么截图或文字，你看着帮我排查。">
+                  <strong>软件报错 / 结果看不懂</strong>
+                  <span>直接 Ctrl+V 贴截图看图指导</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages"></div>
+          </div>
+
+          <div class="chat-composer-dock">
+            <form id="chat-form" class="chat-input-area">
+              <div id="chat-attachments-bar" class="attachments-bar hidden"></div>
+              <textarea
+                id="chat-input"
+                rows="2"
+                placeholder="描述你想核算的产品/工艺、粘贴报错信息，或按 Ctrl+V 贴入界面截图..."
+              ></textarea>
+              <div id="chat-attach-status" class="hint-text"></div>
+              <div class="chat-input-footer">
+                <div class="chat-attach-wrap">
+                  <button id="btn-attach-image" type="button" class="btn btn-chip" title="选择报错或界面截图（也可直接在输入框 Ctrl+V 贴图）">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    传截图
+                  </button>
+                  <input id="input-attach-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="hidden" />
+                  <button id="btn-attach-file" type="button" class="btn btn-chip" title="上传 Excel (.xlsx)、Word (.docx)、CSV/TXT 文件">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                    </svg>
+                    传表格/文档
+                  </button>
+                  <input id="input-attach-file" type="file" accept=".xlsx,.xls,.docx,.doc,.csv,.tsv,.txt,.json,.md" class="hidden" />
+                  <span class="hint-text">Enter 发送 · 支持 Ctrl+V 贴截图</span>
+                </div>
+                <button id="btn-send-chat" type="submit" class="btn btn-primary">发送</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Step 2: 选库与背景库 -->
+        <section id="tab-library" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <div class="lib-guide-box">
+                <div class="lib-guide-title">第 0 步：先在 SimaPro 只勾选 1 个主库（全勾 6 个 Ecoinvent 库会导致导出极慢且混用模型）</div>
+                <div class="lib-guide-row">
+                  <label style="flex:1">
+                    选择本课题主库（会自动联动下方检索模型过滤）：
+                    <select id="lib-primary-select">
+                      <option value="Ecoinvent 3 - allocation, cut-off by classification - unit" data-model="Cut-off, U">Ecoinvent 3 - allocation, cut-off by classification - unit（最常用推荐 · Cut-off, U）</option>
+                      <option value="Ecoinvent 3 - allocation at point of substitution - unit" data-model="APOS, U">Ecoinvent 3 - allocation at point of substitution - unit（APOS, U）</option>
+                      <option value="Ecoinvent 3 - consequential - unit" data-model="Consequential, U">Ecoinvent 3 - consequential - unit（后果型 LCA · Consequential, U）</option>
+                      <option value="Ecoinvent 3 - allocation, cut-off by classification - system" data-model="Cut-off, S">Ecoinvent 3 - allocation, cut-off by classification - system（聚合过程 · Cut-off, S）</option>
+                      <option value="Industry data 2.0 / Agri-footprint / USLCI（其他单库）" data-model="">Industry data 2.0 / Agri-footprint / USLCI（按需单选）</option>
+                    </select>
+                  </label>
+                </div>
+                <details class="guide-details">
+                  <summary>查看 SimaPro 英文检索关键词 & 极速导出步骤（小白必看）</summary>
+                  <p class="hint-text" style="margin:6px 0 6px">
+                    1. 在 SimaPro 左侧 <code>Goal and scope → Libraries</code> 只勾上面选定的 <strong>1 个主库 + Methods</strong>（把其余 5 个 Ecoinvent 库取消勾选，避免导出极慢与混用模型）。<br />
+                    2. 进入 <code>Inventory → Processes</code>，数据库全是英文，可在顶部查找/筛选框直接搜英文词并按住 <code>Ctrl</code> 多选所需条目：<br />
+                    &nbsp;&nbsp;• <strong>电力</strong>：<code>electricity, medium voltage</code>（优先选带 <code>{CN</code> 的中国电网，目录 <code>Energy → Electricity</code>）<br />
+                    &nbsp;&nbsp;• <strong>水泥 / 砂 / 玻璃</strong>：<code>cement, Portland</code>、<code>sand</code> / <code>silica sand</code>、<code>glass</code>（目录 <code>Materials</code>）<br />
+                    &nbsp;&nbsp;• <strong>运输</strong>：<code>transport, freight, lorry</code>（货车）或 <code>light commercial vehicle</code>（面包车/轻卡，目录 <code>Transport → Road</code>）<br />
+                    3. 点 <code>File → Export</code> → 选 <strong>SimaPro CSV</strong>：若只选中了几条过程，选 <code>Selected objects</code> 并可取消勾选 <code>Include sub product stages and processes</code> 与 <code>Related objects</code>（仅几十 KB、秒导出）；<strong>若不慎导出了几百 MB 全库 CSV，也可直接拖入下方上传，系统会自动流式提取索引。</strong>
+                  </p>
+                </details>
+              </div>
+
+              <div class="card-header-row" style="margin-top:16px">
+                <h3>导入本机背景库索引</h3>
+                <div class="row-inline">
+                  <span id="lib-index-badge" class="badge-muted">当前累计索引：0 条</span>
+                  <button id="btn-clear-lib" class="btn btn-chip btn-danger-text" type="button">清空索引</button>
+                </div>
+              </div>
+
+              <div id="lib-dropzone" class="dropzone" tabindex="0">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </div>
+                <div class="dropzone-title">将 SimaPro 导出的 CSV / TXT 文件拖到此处</div>
+                <div class="dropzone-sub">在 SimaPro 点 File → Export 为 CSV 后直接上传，比反复 Ctrl+C 更稳且不卡电脑剪贴板</div>
+                <button id="btn-upload-lib-file" class="btn btn-secondary" type="button">选择 CSV / TXT 文件</button>
+                <input id="input-upload-lib-file" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+              </div>
+
+              <div class="row-actions">
+                <button id="btn-toggle-lib-paste" class="btn btn-ghost btn-sm" type="button">或粘贴少量过程文本 ▾</button>
+                <span id="lib-extract-status" class="inline-status"></span>
+              </div>
+
+              <div id="lib-paste-wrap" class="hidden" style="margin-top:10px">
+                <textarea
+                  id="lib-paste-input"
+                  rows="3"
+                  placeholder="粘贴少量 SimaPro Ctrl+C 过程文本（提取成功后会自动清空文本框防止卡顿）..."
+                ></textarea>
+                <div class="row-actions">
+                  <button id="btn-extract-lib" class="btn btn-primary" type="button">提取并增量合并到本机索引</button>
+                  <button id="btn-clear-lib-paste" class="btn btn-chip" type="button">清空文本框</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>检索本机真实过程并加入字典</h3>
+              <div class="search-bar">
+                <input id="search-query" type="text" placeholder="英文关键词，如 electricity / dichloromethane" />
+                <input id="search-geo" type="text" value="CN" placeholder="地理 (CN/GLO)" class="input-sm" />
+                <input id="search-model" type="text" placeholder="模型 (Cut-off, U)" class="input-sm" />
+                <input id="search-unit" type="text" placeholder="单位 (kWh/kg)" class="input-sm" />
+                <button id="btn-search-lib" class="btn btn-secondary" type="button">检索</button>
+              </div>
+              <div id="search-filter-note" class="hint-text" style="margin-bottom:8px"></div>
+              <div id="search-results" class="table-wrap muted-empty">提取索引后，可在此检索本机真实候选并填中文别名加入字典。</div>
+
+              <div class="section-divider"></div>
+              <h3 style="margin-bottom:8px">当前背景库字典 (<span id="dict-count">0</span> 条)</h3>
+              <div id="dict-table-wrap" class="table-wrap muted-empty">暂无映射条目。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: 清单填表与生成 -->
+        <section id="tab-generate" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>快捷教学模板与过程管理</h3>
+                <div class="row-inline">
+                  <button id="btn-load-wwtp" class="btn btn-secondary" type="button">加载污水厂 (1 m3 教学)</button>
+                  <button id="btn-load-two" class="btn btn-secondary" type="button">加载双过程：催化剂+废水 (教学)</button>
+                  <button id="btn-reset-form" class="btn btn-chip" type="button">清空重填</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>
+                  项目名称
+                  <input id="lci-project-name" type="text" placeholder="例如：某市政污水处理厂碳足迹核算" />
+                </label>
+                <label>
+                  功能单位说明（研究必填）
+                  <input id="lci-functional-unit" type="text" placeholder="例如：处理 1 m3 市政污水至一级 A 标准" />
+                </label>
+              </div>
+              <div class="proc-bar">
+                <span class="proc-bar-label">当前过程：</span>
+                <div id="proc-tabs" class="proc-tabs"></div>
+                <button id="btn-add-process" class="btn btn-chip" type="button">+ 新增过程</button>
+                <button id="btn-del-process" class="btn btn-chip btn-danger-text" type="button">删除当前过程</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>过程基本信息与功能单位输出（支持多联产品与分配）</h3>
+              <div class="form-grid form-grid-3">
+                <label>
+                  过程中文名
+                  <input id="proc-zh-name" type="text" placeholder="例如：市政污水处理" />
+                </label>
+                <label>
+                  SimaPro 英文名（仅 ASCII）
+                  <input id="proc-simapro-name" type="text" placeholder="例如：Municipal_WWTP_1m3_CN" />
+                </label>
+                <label>
+                  过程分类 (Category type)
+                  <select id="proc-category-type">
+                    <option value="processing">processing（加工/处理/制备）</option>
+                    <option value="material">material（原料/化工品）</option>
+                    <option value="energy">energy（电力/热力/能源）</option>
+                    <option value="transport">transport（运输/物流）</option>
+                    <option value="use">use（使用阶段）</option>
+                    <option value="waste treatment">waste treatment（废物处置）</option>
+                  </select>
+                </label>
+                <label>
+                  地理代码 (Geography)
+                  <input id="proc-geo" type="text" value="CN" />
+                </label>
+                <label>
+                  年份/时间跨度
+                  <input id="proc-time" type="text" value="2024" />
+                </label>
+                <label>
+                  分配依据 (Allocation rules, ASCII)
+                  <input id="proc-allocation-rules" type="text" placeholder="如：Physical mass allocation (若无联产品可留空)" />
+                </label>
+              </div>
+              <div class="card-header-row" style="margin-top:12px">
+                <span class="hint-text"><strong>参考产品 / 废物处置输出</strong>（多联产品须填写分配比例且合计为 100%，不可全部留 100%）</span>
+                <button id="btn-add-output" class="btn btn-chip" type="button">+ 添加联产品输出</button>
+              </div>
+              <div id="table-outputs" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>从 Excel 复制粘贴一键导入行（缺列留空标注“待补”，绝不伪造默认值）</h3>
+                <span class="hint-text">列顺序：<code>类别(原料/电耗/废物/废气/水排放) [Tab] 名称 [Tab] 数量 [Tab] 单位 [Tab] 数据来源 [Tab] 备注</code></span>
+              </div>
+              <textarea
+                id="tsv-paste-input"
+                rows="3"
+                placeholder="示例（可直接从 Excel 选中多行复制粘贴）：&#10;原料	聚合氯化铝	0.025	kg	实测	絮凝剂&#10;原料	去离子水	15	kg	实测	溶剂&#10;电耗	电力	0.35	kWh	实测	曝气用电"
+              ></textarea>
+              <div class="row-actions">
+                <button id="btn-upload-tsv-file" class="btn btn-chip" type="button">上传 Excel (.xlsx/.csv) 自动解析</button>
+                <input id="input-upload-tsv-file" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+                <button id="btn-preview-tsv" class="btn btn-chip" type="button">解析预览与缺失检查</button>
+                <button id="btn-import-tsv" class="btn btn-secondary" type="button">确认追加到当前过程</button>
+                <span id="tsv-import-status" class="inline-status"></span>
+              </div>
+              <div id="tsv-preview-wrap" class="table-wrap" style="margin-top:8px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>原料、药剂与运输 (Materials/fuels)</h3>
+                <button id="btn-add-mat" class="btn btn-chip" type="button">+ 添加原料/运输</button>
+              </div>
+              <div id="table-materials" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>电力与热力 (Electricity/heat)</h3>
+                <button id="btn-add-elec" class="btn btn-chip" type="button">+ 添加电/热</button>
+              </div>
+              <div id="table-electricity" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>送去处理的废物 (Waste to treatment)</h3>
+                <button id="btn-add-waste" class="btn btn-chip" type="button">+ 添加废物处置</button>
+              </div>
+              <div id="table-waste" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>直接排放（空气 / 水体）</h3>
+                <button id="btn-add-emission" class="btn btn-chip" type="button">+ 添加排放</button>
+              </div>
+              <div id="table-emissions" class="table-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>可调参数（输入参数 / 计算公式）</h3>
+                <button id="btn-add-param" class="btn btn-chip" type="button">+ 添加参数</button>
+              </div>
+              <div id="table-params" class="table-wrap"></div>
+            </div>
+
+            <details id="advanced-json-details" class="card">
+              <summary class="json-summary">高级 JSON 视图（自动与上方表单双向同步，初学者无需展开）</summary>
+              <textarea id="json-editor" rows="10" spellcheck="false" style="margin-top:8px"></textarea>
+              <div class="row-actions">
+                <button id="btn-sync-from-json" class="btn btn-chip" type="button">从 JSON 同步回上方表单</button>
+                <span id="json-sync-status" class="inline-status"></span>
+              </div>
+            </details>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>本机 SimaPro 样本校准（防止跨版本“未知目录/格式报错”）</h3>
+                <span id="profile-status-badge" class="badge-muted">未校准（默认 9.0.0.48 / 8.0.5）</span>
+              </div>
+              <div class="row-actions" style="margin-top:0">
+                <button id="btn-upload-profile-csv" class="btn btn-secondary" type="button">上传本机导出的任意 SimaPro .csv 样本自动校准</button>
+                <input id="input-upload-profile-csv" type="file" accept=".csv,.txt" class="hidden" />
+                <button id="btn-clear-profile" class="btn btn-chip" type="button">恢复默认</button>
+                <span class="hint-text">从目标电脑 SimaPro 导出 1 个小过程，自动锁定真实版本头、格式版本、分隔符与小数点</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>生成选项与离线结构校验（已于 SimaPro 9.0.0.48 实机验证；其他版本请先在测试项目预览）</h3>
+              <div class="form-grid form-grid-3">
+                <label>
+                  输出文件名（不含后缀）
+                  <input id="gen-output-name" type="text" value="my_simapro_model" />
+                </label>
+                <label>
+                  目标 SimaPro 版本
+                  <input id="gen-version" type="text" value="9.0.0.48" />
+                </label>
+                <label>
+                  CSV 格式版本
+                  <select id="gen-csv-format">
+                    <option value="8.0.5" selected>8.0.5（已于 9.0.0.48 实机验证）</option>
+                    <option value="9.0.0">9.0.0（待实机验证）</option>
+                    <option value="8.0.4">8.0.4（待实机验证）</option>
+                  </select>
+                </label>
+                <label>
+                  小数点格式
+                  <select id="gen-decimal">
+                    <option value="dot" selected>英文句点 (.)</option>
+                    <option value="comma">欧洲逗号 (,)</option>
+                  </select>
+                </label>
+                <label>
+                  同量纲单位不一致处理（如 t vs kg）
+                  <select id="gen-unit-mode">
+                    <option value="block" selected>严格阻断防误算 (block)</option>
+                    <option value="convert">按标准系数自动换算并留痕 (convert)</option>
+                    <option value="warn">草稿模式仅警告放行 (warn)</option>
+                  </select>
+                </label>
+                <label class="checkbox-label">
+                  <input id="gen-use-dict" type="checkbox" checked />
+                  自动启用本机有效背景库字典链接
+                </label>
+                <label class="checkbox-label">
+                  <input id="gen-allow-stale-dict" type="checkbox" />
+                  草稿允许沿用过期字典（默认自动跳过并退回占位符）
+                </label>
+              </div>
+              <div class="row-actions">
+                <button id="btn-generate-csv" class="btn btn-primary" type="button">生成 SimaPro CSV 并执行离线校验</button>
+              </div>
+              <div id="gen-result-box" class="result-box hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: 已生成文件 -->
+        <section id="tab-outputs" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>本机输出文件列表 (workspace/outputs，仅保留校验通过的文件)</h3>
+                <button id="btn-refresh-outputs" class="btn btn-ghost" type="button">刷新</button>
+              </div>
+              <div class="local-dir-bar">
+                <label>
+                  本机 SimaPro 导入目录（用于一键直存）：
+                  <input id="simapro-target-dir" type="text" value="D:\SimaPro\Userdata\CSV" />
+                </label>
+              </div>
+              <div id="outputs-list" class="table-wrap muted-empty">暂无生成文件。</div>
+              <div id="outputs-export-status" class="inline-status" style="margin-top:8px"></div>
+            </div>
+            <div id="preview-card" class="card hidden">
+              <div class="card-header-row">
+                <h3 id="preview-title">文件预览</h3>
+                <button id="btn-close-preview" class="btn btn-ghost" type="button">关闭</button>
+              </div>
+              <pre id="preview-content" class="preview-pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 5: 单项量级核对 -->
+        <section id="tab-verify" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <h3>单项量级核对（辅助排查数量级/单位错位，不替代完整模型验证）</h3>
+              <p class="hint-text" style="margin:0 0 12px">
+                方法：在 SimaPro 使用同一功能单位、方法版本与类别计算出结果后，用 <strong>投入数量 × 对应背景单位因子</strong> 对照 SimaPro 中的 <strong>单项贡献值（保留正负号）</strong>。若预期值为 0 则按绝对差判定，避免除以零假通过；若系统含回收负信用，正贡献高于净总量属正常，不会误报红灯。
+              </p>
+              <div class="form-grid">
+                <label>
+                  影响指标与方法版本（必填说明口径）
+                  <input id="verify-indicator" type="text" placeholder="例如：IPCC 2021 GWP100 (kg CO2 eq) 或 ReCiPe 2016 Midpoint (H)" />
+                </label>
+                <label>
+                  SimaPro 系统净总结果（选填，含正负抵扣时填净值）
+                  <input id="verify-system-total" type="number" step="any" placeholder="例如：1.25" />
+                </label>
+                <label>
+                  偏差预警阈值 (%)
+                  <input id="verify-warn-pct" type="number" step="any" value="15" />
+                </label>
+                <label>
+                  量级异常阈值 (%)
+                  <input id="verify-err-pct" type="number" step="any" value="50" />
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>核对明细表</h3>
+                <button id="btn-add-verify-row" class="btn btn-chip" type="button">+ 添加核对项</button>
+              </div>
+              <div id="verify-table-wrap" class="table-wrap"></div>
+              <div class="row-actions">
+                <button id="btn-run-verify" class="btn btn-primary" type="button">重新计算并核对</button>
+                <button id="btn-copy-verify" class="btn btn-secondary" type="button">一键复制中文核对记录</button>
+                <span id="verify-copy-status" class="inline-status"></span>
+              </div>
+              <pre id="verify-report-preview" class="preview-pre" style="margin-top:10px"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 6: 多样品对比 -->
+        <section id="tab-compare" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>第 1 步：导入多样品 / 多方案结果（支持单份多方案表或多份单样品文件）</h3>
+                <div class="row-inline">
+                  <button id="btn-load-compare-demo" class="btn btn-chip" type="button">加载 3 方案教学示例</button>
+                  <button id="btn-import-compare-from-report" class="btn btn-chip" type="button">从报告页带入</button>
+                  <button id="btn-clear-compare" class="btn btn-chip btn-danger-text" type="button">清空样品</button>
+                </div>
+              </div>
+              <div class="row-actions" style="margin-top:0;margin-bottom:8px">
+                <button id="btn-upload-compare-multi" class="btn btn-secondary" type="button">上传多方案对比表 (.xlsx / .csv / .tsv)</button>
+                <input id="input-upload-compare-multi" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+                <button id="btn-upload-compare-single" class="btn btn-secondary" type="button">批量上传多个单样品文件 (可多选)</button>
+                <input id="input-upload-compare-single" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" multiple class="hidden" />
+                <button id="btn-parse-compare-paste" class="btn btn-chip" type="button">解析下方粘贴表格</button>
+                <span id="compare-parse-status" class="inline-status"></span>
+              </div>
+              <textarea
+                id="compare-paste-input"
+                rows="3"
+                placeholder="也可直接粘贴 SimaPro 多方案对比矩阵或单个样品导出表..."
+              ></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>第 2 步：样品对应关系、基准选择与比较前口径核对</h3>
+                <button id="btn-run-compare" class="btn btn-primary" type="button">核对口径并生成对比图</button>
+              </div>
+              <div id="compare-ambiguity-banner" class="warning-banner hidden" style="margin-bottom:10px"></div>
+              <div id="compare-samples-wrap" class="table-wrap muted-empty">请先上传样品文件或加载 3 方案教学示例。</div>
+              <div class="form-grid form-grid-3" style="margin-top:12px">
+                <label>
+                  基准样品 / 方案
+                  <select id="compare-baseline-select">
+                    <option value="none">无基准（横向比较）</option>
+                  </select>
+                </label>
+                <label>
+                  主比较指标
+                  <select id="compare-primary-indicator">
+                    <option value="">自动优先气候变化 / GWP</option>
+                  </select>
+                </label>
+                <label class="checkbox-label">
+                  <input id="compare-func-equiv" type="checkbox" checked />
+                  已核实各方案服务功能等效（Functional equivalence）
+                </label>
+              </div>
+              <div id="compare-audit-wrap" class="table-wrap" style="margin-top:12px"></div>
+            </div>
+
+            <div id="compare-results-card" class="card hidden">
+              <div class="card-header-row">
+                <h3>第 3 步：可比数值汇总、统一风格科研图与 Origin 导出</h3>
+                <div class="row-inline">
+                  <button id="btn-compare-export-origin" class="btn btn-primary" type="button">导出 Origin 工程 (.opju)</button>
+                  <a id="link-compare-csv" class="btn btn-chip hidden" style="text-decoration:none">绘图数据 (.csv)</a>
+                  <a id="link-compare-json" class="btn btn-chip hidden" style="text-decoration:none">快照 JSON</a>
+                </div>
+              </div>
+              <div id="compare-origin-box" class="origin-status-box hidden"></div>
+              <div id="compare-values-wrap" class="table-wrap" style="margin-top:10px"></div>
+              <div id="compare-figures-list" class="figures-grid" style="margin-top:14px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 7: 科研图表与报告 -->
+        <section id="tab-report" class="tab-content stage-scroll">
+          <div class="stage-inner">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>第 1 步：导入 SimaPro 计算结果表（严禁编造数值，仅基于真实导出结果出图）</h3>
+                <button id="btn-load-demo-report" class="btn btn-chip" type="button">加载教学示例结果预览排版</button>
+              </div>
+              <div class="row-actions" style="margin-top:0;margin-bottom:8px">
+                <button id="btn-upload-report-file" class="btn btn-secondary" type="button">上传 SimaPro 结果 (.xlsx / .csv / .tsv / .txt)</button>
+                <input id="input-upload-report-file" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+                <button id="btn-parse-report-paste" class="btn btn-chip" type="button">解析下方粘贴表格</button>
+                <span id="report-parse-status" class="inline-status"></span>
+              </div>
+              <textarea
+                id="report-paste-input"
+                rows="3"
+                placeholder="也可在 SimaPro 结果表按 Ctrl+C 复制 Characterization / Damage / Single score 矩阵并粘贴到此处..."
+              ></textarea>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>第 2 步：论文报告元数据与科研图表样式设置</h3>
+                <button id="btn-sync-meta-from-lci" class="btn btn-chip" type="button">从第 3 步同步项目与功能单位</button>
+              </div>
+              <div class="form-grid form-grid-3">
+                <label>
+                  报告/论文题目
+                  <input id="rep-title" type="text" placeholder="例如：某材料/工艺生命周期环境影响评价分析" />
+                </label>
+                <label>
+                  功能单位 (Functional Unit)
+                  <input id="rep-fu" type="text" placeholder="例如：1 kg 产品 或 1 m3 废水" />
+                </label>
+                <label>
+                  系统边界 (System Boundary)
+                  <input id="rep-boundary" type="text" value="摇篮到大门 (Cradle-to-Gate)" />
+                </label>
+                <label>
+                  LCIA 评价方法与版本
+                  <input id="rep-method" type="text" placeholder="例如：ReCiPe 2016 Midpoint (H) V1.03" />
+                </label>
+                <label>
+                  Fig. 2 主热点聚焦指标
+                  <select id="rep-hotspot-cat">
+                    <option value="-1">自动优先全球变暖 (GWP)</option>
+                  </select>
+                </label>
+                <label>
+                  科研期刊配色主题
+                  <select id="rep-theme">
+                    <option value="npg" selected>Nature / NPG 经典学术配色</option>
+                    <option value="est">EST / Okabe-Ito 色盲友好</option>
+                    <option value="grayscale">期刊黑白印刷配色</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row-actions">
+                <button id="btn-build-report" class="btn btn-primary" type="button">生成科研图表与完整 LCA 报告</button>
+                <button id="btn-ai-narrative" class="btn btn-secondary" type="button">AI 撰写学术讨论（可选 BYOK）</button>
+                <button id="btn-send-report-to-compare" class="btn btn-chip" type="button">带入多样品对比</button>
+                <span id="report-build-status" class="inline-status"></span>
+              </div>
+              <div id="report-draft-banner" class="warning-banner hidden" style="margin-top:10px"></div>
+            </div>
+
+            <div id="report-figures-card" class="card hidden">
+              <h3>第 3 步：SCI 论文级 5 张矢量图表预览（支持直接下载矢量 SVG 与 300 DPI 高清 PNG）</h3>
+              <div id="report-figures-list" class="figures-grid"></div>
+            </div>
+
+            <div id="report-export-card" class="card hidden">
+              <div class="card-header-row">
+                <h3>第 4 步：统计数据摘要、6 章三线表报告预览与一键导出</h3>
+                <div class="row-inline">
+                  <button id="btn-export-docx" class="btn btn-primary" type="button">一键导出 Word (.docx)</button>
+                  <button id="btn-export-pdf" class="btn btn-secondary" type="button">一键导出 PDF (.pdf)</button>
+                  <button id="btn-report-export-origin" class="btn btn-secondary" type="button">导出 Origin 工程 (.opju)</button>
+                  <button id="btn-report-export-sankey" class="btn btn-secondary" type="button">导出 Nature 桑基图</button>
+                  <a id="link-export-plotting-csv" class="btn btn-chip hidden" style="text-decoration:none">绘图与统计数据 (.csv)</a>
+                  <a id="link-export-plotting-json" class="btn btn-chip hidden" style="text-decoration:none">绘图 JSON</a>
+                  <a id="link-export-html" class="btn btn-chip hidden" target="_blank" style="text-decoration:none">打印版 HTML</a>
+                  <a id="link-export-py" class="btn btn-chip hidden" style="text-decoration:none">Matplotlib 5图 (.py)</a>
+                </div>
+              </div>
+              <div id="report-stats-summary" class="stats-strip hidden"></div>
+              <div id="report-origin-box" class="origin-status-box hidden" style="margin-bottom:10px"></div>
+              <div id="report-export-status" class="inline-status" style="margin-bottom:8px"></div>
+              <div id="report-preview-box" class="report-preview-box"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- BYOK 模型设置弹窗 -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>模型设置 (BYOK - Key 仅存本机浏览器)</h3>
+        <button id="btn-close-settings" class="btn btn-ghost" type="button">✕</button>
+      </div>
+      <div class="preset-row">
+        <span class="preset-label">快速预设：</span>
+        <button class="btn btn-chip" data-preset="deepseek_flash" type="button">DeepSeek Flash (看图·推荐)</button>
+        <button class="btn btn-chip" data-preset="deepseek" type="button">DeepSeek (纯文本)</button>
+        <button class="btn btn-chip" data-preset="qwen_vl" type="button">通义千问 VL (看图)</button>
+        <button class="btn btn-chip" data-preset="glm_vl" type="button">智谱 GLM-4V (看图)</button>
+        <button class="btn btn-chip" data-preset="openai" type="button">OpenAI 4o-mini (看图)</button>
+        <button class="btn btn-chip" data-preset="kimi" type="button">Kimi (纯文本)</button>
+        <button class="btn btn-chip" data-preset="ollama" type="button">本地 Ollama</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          API Base URL (OpenAI 兼容格式)
+          <input id="cfg-base-url" type="text" placeholder="https://api.deepseek.com/v1" />
+        </label>
+        <label>
+          Model 名称
+          <input id="cfg-model" type="text" placeholder="deepseek-flash" />
+        </label>
+        <label>
+          API Key (仅存本地浏览器 localStorage；请求时直发至上方端点用于鉴权)
+          <input id="cfg-api-key" type="password" placeholder="sk-... (本地 Ollama 可留空)" />
+        </label>
+        <label class="checkbox-label" style="padding-top:4px">
+          <input id="cfg-test-tools" type="checkbox" checked />
+          同时测试工具调用 (Tool-Calling) 能力（区分“纯文本可通”与“可调用后台工具”）
+        </label>
+        <div id="settings-test-status" class="inline-status" style="min-height:18px"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-settings" class="btn btn-ghost" type="button">清空配置</button>
+        <button id="btn-test-settings" class="btn btn-secondary" type="button">测试连接</button>
+        <button id="btn-save-settings" class="btn btn-primary" type="button">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片点击放大预览灯箱 -->
+  <div id="image-lightbox" class="modal hidden" role="dialog" aria-label="图片放大预览">
+    <div class="lightbox-card">
+      <button id="btn-close-lightbox" class="lightbox-close" type="button" title="关闭预览">✕</button>
+      <img id="lightbox-img" src="" alt="截图放大预览" />
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
